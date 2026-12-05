@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111b29">
+  <meta name="description" content="1부터 100 사이의 숫자를 맞히는 게임">
+  <title>GUESS 100 — 숫자 맞히기</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar"><a class="logo" href="./" aria-label="Guess 100 홈"><span class="logo-mark">?</span> GUESS<span>100</span></a><span class="top-label">A LITTLE GAME OF LOGIC</span></header>
+    <div class="layout">
+      <section class="intro" aria-labelledby="title">
+        <p class="eyebrow"><span></span> THE NUMBER GAME</p>
+        <h1 id="title">하나의 숫자,<br><em>단 하나의 정답.</em></h1>
+        <p class="description">1부터 100 사이에 숨겨진 숫자를 찾아보세요.<br>힌트를 따라갈수록 정답에 가까워집니다.</p>
+        <div class="range-card"><span>탐색 범위</span><strong>01 <i>—</i> 100</strong><div class="range-line"><span></span></div><small>숫자를 입력하고 감을 믿어보세요</small></div>
+        <p class="intro-foot">THINK. GUESS. REPEAT. <span>✳</span></p>
+      </section>
+      <section class="game-card" aria-label="숫자 맞히기 게임">
+        <div class="card-top"><div><p class="card-kicker">READY TO PLAY?</p><h2>숫자를 맞혀보세요</h2></div><button class="reset" id="reset" type="button" aria-label="새 게임 시작">↻ <span>다시 시작</span></button></div>
+        <div class="stats"><div><span>시도 횟수</span><strong id="attempts">0<small>회</small></strong></div><div><span>최고 기록</span><strong id="best">—</strong></div></div>
+        <div class="feedback" id="feedback" role="status" aria-live="polite"><span class="feedback-icon" id="feedback-icon">✳</span><div><strong id="message">준비되셨나요?</strong><p id="hint">1부터 100까지 숫자를 입력해 주세요.</p></div></div>
+        <form id="guess-form" novalidate><label for="guess">나의 숫자</label><div class="input-row"><input id="guess" type="number" inputmode="numeric" min="1" max="100" step="1" placeholder="1 — 100" autocomplete="off" required><button id="submit" type="submit">확인하기 <span>↗</span></button></div><p class="input-note">숫자를 입력한 후 확인하기를 눌러주세요.</p></form>
+        <div class="history-head"><h3>입력 기록</h3><span>최근 순</span></div><ol class="history" id="history"><li class="empty">아직 입력한 숫자가 없어요.</li></ol>
+      </section>
+    </div>
+    <footer><span>GUESS 100</span><span>작은 숫자에서 시작하는 즐거움.</span><span>GOOD LUCK ✳</span></footer>
+  </main>
+</body>
+</html>
