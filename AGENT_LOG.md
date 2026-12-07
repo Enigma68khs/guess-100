@@ -1,0 +1,17 @@
+# 실제 에이전트 활동 기록
+
+2026-12-07, 중국 표준시. 아래 시각은 도구 및 에이전트 메시지 기록을 기준으로 한 대략적인 작업 구간이다. 별도의 사용자용 채팅이 아닌 실제 이 세션의 하위 에이전트다.
+
+- /root (약 12:03~진행 중): 기존 프로젝트 및 Vercel 조회, main 기준 312fc75 확인, feature/multigame-hub 생성, 문서 및 정적 빌드 작성, 브라우저 통합 검증과 결과 취합. 완료 전까지 운영 배포하지 않음.
+- /root/portal (약 12:04~12:07): index.html, style.css, app.js, common.js 생성. 게임 라우팅·스타일·기록 이관·한국어/영어. JS 구문 PASS; 브라우저 통합 /root가 검증.
+- /root/guess (약 12:04~12:06): games/number-guess/ 모듈 구현. 기존 동작 재사용 및 독립 DOM 모의 검사 PASS; 브라우저에서 범위 오류와 UP 확인.
+- /root/mole (약 12:04~12:06): games/whack-a-mole/ 구현. 가상 시계로 시작, 중복 클릭, 종료, 기록, 정리 PASS; 브라우저 시작 확인.
+- /root/memory (약 12:04~12:06): games/memory-match/ 구현. 구문 검사 PASS; 브라우저 카드 뒤집기와 시도 증가 확인.
+- /root/tictactoe (약 12:04~12:06): games/tic-tac-toe/ 구현. 구문 검사 PASS; QA 가상 DOM 승패 및 브라우저 컴퓨터 응수 확인.
+- /root/snake (약 12:04~12:06): games/snake/ 구현. 구문 검사 PASS; QA 가상 DOM 벽 충돌·정리 및 브라우저 시작 확인.
+- /root/puzzle (약 12:06~12:07): games/2048/ 구현. 병합·이동·점수·종료 로직 검사 PASS, 브라우저 방향키 확인.
+- /root/reaction (약 12:06~12:07): games/reaction-time/ 구현. 가상 DOM 조기 클릭 및 5회 평균 검사 PASS, 브라우저 조기 클릭 확인.
+- /root/qa (약 12:06~진행 중): 코드와 계약 검토, CSS 로딩 누락 발견해 포털 담당자에게 전달 후 수정 확인. tests/qa.mjs 작성 및 실행.
+- /root/devops (약 12:06~12:07): 읽기 전용 Git/Vercel 점검. 비운영 브랜치 프리뷰 및 SSO 보호 확인. 외부 설정 변경 없음.
+
+프리뷰, 실제 터치 장치, 모든 게임의 완주와 운영 배포 검증은 진행 상황을 TEST_PLAN.md에 기록한다. 도구 사용: Git, Node.js, 로컬 HTTP 서버, 브라우저, Vercel 읽기 API.
