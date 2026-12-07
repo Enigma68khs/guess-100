@@ -13,4 +13,5 @@
 
 ## 배포
 
-- NOT TESTED — Preview URL, Production 전환 및 전환 후 URL. 기존 운영 사이트는 유지 중. Production은 명시적 사용자 승인 후에만 수행.
+- PASS — Vercel Preview READY, 로그인된 Chrome에서 7개 게임 진입 및 카드 뒤집기·스네이크 시작·반응속도 조기 클릭 확인. 브라우저 오류 로그 없음. 기존 운영 URL은 GUESS 100으로 응답.
+- NOT TESTED — Preview에서 7개 게임 완주, 실물 모바일 터치와 Production 전환 및 전환 후 URL. Production은 명시적 사용자 승인 후에만 수행.

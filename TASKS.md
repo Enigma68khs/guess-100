@@ -9,6 +9,6 @@
 - Snake: /root/snake 구현 완료.
 - 2048: /root/puzzle 구현 완료.
 - Reaction Time: /root/reaction 구현 완료.
-- QA: /root/qa 및 /root 수행 중. TEST_PLAN.md에 실제 결과 기록.
+- QA: /root/qa 자동 검사와 /root 브라우저 부분 검증 완료. 실물 모바일 테스트는 미실시.
 - DevOps: /root/devops가 읽기 전용으로 기존 연결 및 보호된 프리뷰 경로 확인.
-- 프리뷰: 대기. 운영 배포: 사용자 승인 필요.
+- 프리뷰: 개발 브랜치 자동 배포 및 7개 게임 로딩 확인. 운영 배포: 사용자 승인 필요.
