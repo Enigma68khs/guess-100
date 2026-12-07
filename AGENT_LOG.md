@@ -32,3 +32,9 @@
 - /root/breakout: games/breakout/에 벽돌 깨기 및 물리 규칙 테스트 작성. 자동 테스트 PASS.
 - /root: 8게임 포털 등록, 도메인 연결 및 리디렉션 설정 준비. 로컬 브라우저에서 8개 카드, 게임 시작·일시정지·점수, 375px 화면 및 영어 전환 확인. 실제 터치 장치 테스트 미실시.
 - /root/breakout_qa: tests/breakout.mjs 작성. 실제 게임 모듈의 키보드, 포인터 드래그, 일시정지·재시작 및 이탈 시 정리 모의 테스트 PASS.
+
+## 벽돌 깨기 효과음
+
+- /root/breakout: 외부 음원 없이 충돌별 전자 효과음과 소리 켜기·끄기를 games/breakout/에 추가.
+- /root/breakout_qa: tests/breakout_sound.mjs 및 테스트 모의 화면 갱신, 음소거 보존과 오디오 정리 검사 PASS.
+- /root: 로컬 브라우저에서 소리 버튼 변경·새로고침 후 설정 유지·게임 시작 확인. 실제 스피커의 가청 여부는 미검증.

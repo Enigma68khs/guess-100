@@ -15,6 +15,7 @@ python3 -m http.server 8000
 ```sh
 node tests/qa.mjs
 node tests/breakout.mjs
+node tests/breakout_sound.mjs
 node games/breakout/test.mjs
 node scripts/build.mjs
 ```

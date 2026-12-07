@@ -1,3 +1,4 @@
+import { createSound } from './sound.js';
 const ID = 'breakout';
 export const WIDTH = 480;
 export const HEIGHT = 560;
@@ -19,16 +20,17 @@ export function movePaddle(state, center) {
   if (state.status === 'idle') state.ball.x = state.paddle + PADDLE_WIDTH / 2;
 }
 // Call with a small timestep. The UI uses fixed steps to prevent missed collisions.
-export function step(state, dt) {
+export function step(state, dt, onCollision = () => {}) {
   if (state.status !== 'running' || !Number.isFinite(dt) || dt <= 0) return state;
   const b = state.ball, previousX = b.x, previousY = b.y;
   b.x += b.vx * dt; b.y += b.vy * dt;
-  if (b.x < BALL) { b.x = BALL; b.vx = Math.abs(b.vx); }
-  if (b.x > WIDTH - BALL) { b.x = WIDTH - BALL; b.vx = -Math.abs(b.vx); }
-  if (b.y < BALL) { b.y = BALL; b.vy = Math.abs(b.vy); }
+  if (b.x < BALL) { b.x = BALL; b.vx = Math.abs(b.vx); onCollision('wall'); }
+  if (b.x > WIDTH - BALL) { b.x = WIDTH - BALL; b.vx = -Math.abs(b.vx); onCollision('wall'); }
+  if (b.y < BALL) { b.y = BALL; b.vy = Math.abs(b.vy); onCollision('wall'); }
   if (b.vy > 0 && previousY + BALL <= PADDLE_Y && b.y + BALL >= PADDLE_Y &&
       b.x + BALL >= state.paddle && b.x - BALL <= state.paddle + PADDLE_WIDTH) {
     b.y = PADDLE_Y - BALL;
+    onCollision('paddle');
     const offset = clamp((b.x - (state.paddle + PADDLE_WIDTH / 2)) / (PADDLE_WIDTH / 2), -1, 1);
     b.vx = offset * 210; b.vy = -Math.sqrt(300 * 300 - b.vx * b.vx);
   }
@@ -36,6 +38,7 @@ export function step(state, dt) {
     if (!brick.alive || b.x + BALL < brick.x || b.x - BALL > brick.x + BRICK_W ||
         b.y + BALL < brick.y || b.y - BALL > brick.y + BRICK_H) continue;
     brick.alive = false; state.score += 10;
+    onCollision('brick');
     if (previousY + BALL <= brick.y || previousY - BALL >= brick.y + BRICK_H) b.vy *= -1;
     else if (previousX + BALL <= brick.x || previousX - BALL >= brick.x + BRICK_W) b.vx *= -1;
     else b.vy *= -1;
@@ -49,6 +52,8 @@ export function step(state, dt) {
 export function mount(root, ctx) {
   const {t} = ctx;
   const events = new AbortController();
+  let storage; try { storage = window.localStorage; } catch {}
+  const sound = createSound({AudioContextClass: window.AudioContext || window.webkitAudioContext, storage});
   let state = createState(), frame = null, lastTime = null, accumulator = 0;
   let left = false, right = false, pointerId = null, disposed = false;
   root.innerHTML = `<section class="breakout-game" aria-label="${t('벽돌 깨기','Breakout')}">
@@ -56,12 +61,12 @@ export function mount(root, ctx) {
     <p class="breakout-status" role="status" aria-live="polite"></p>
     <canvas class="breakout-board" width="480" height="560" tabindex="0" role="img" aria-label="${t('벽돌 깨기 게임판. 좌우 방향키 또는 터치로 패들을 움직이세요.','Breakout board. Move the paddle with arrow keys or touch.')}"></canvas>
     <div class="breakout-direction"><button type="button" data-move="left" aria-label="${t('왼쪽으로 이동','Move left')}">←</button><button type="button" data-move="right" aria-label="${t('오른쪽으로 이동','Move right')}">→</button></div>
-    <div class="breakout-actions"><button type="button" data-action="start">${t('게임 시작','Start game')}</button><button type="button" data-action="restart">↻ ${t('다시 시작','Restart')}</button></div>
+    <div class="breakout-actions"><button type="button" data-action="start">${t('게임 시작','Start game')}</button><button type="button" data-action="restart">↻ ${t('다시 시작','Restart')}</button><button type="button" data-action="sound"></button></div>
     <p class="breakout-help">${t('좌우 방향키, 방향 버튼 또는 게임판을 터치해 패들을 움직이세요. 공을 튕겨 모든 벽돌을 깨면 승리합니다. 공을 놓치면 게임이 끝납니다.','Use the left and right arrow keys, direction buttons, or touch the board to move. Bounce the ball to clear all bricks. Missing the ball ends the game.')}</p>
   </section>`;
   const canvas = root.querySelector('.breakout-board'), pen = canvas.getContext('2d');
   const score = root.querySelector('[data-score]'), best = root.querySelector('[data-best]'), leftCount = root.querySelector('[data-left]');
-  const status = root.querySelector('.breakout-status'), start = root.querySelector('[data-action="start"]');
+  const status = root.querySelector('.breakout-status'), start = root.querySelector('[data-action="start"]'), soundButton = root.querySelector('[data-action="sound"]');
   const colors = ['#fb8ea5', '#ffc77d', '#b6ed84', '#86d7f6'];
   function render() {
     pen.clearRect(0, 0, WIDTH, HEIGHT); pen.fillStyle = '#0b1526'; pen.fillRect(0, 0, WIDTH, HEIGHT);
@@ -71,6 +76,9 @@ export function mount(root, ctx) {
     score.textContent = String(state.score); const record = ctx.getBest(ID); best.textContent = record == null ? '—' : String(record);
     leftCount.textContent = String(state.bricks.filter(item => item.alive).length);
     start.textContent = state.status === 'running' ? t('일시정지','Pause') : state.status === 'paused' ? t('계속하기','Resume') : state.status === 'idle' ? t('게임 시작','Start game') : t('다시 시작','Play again');
+    soundButton.disabled = !sound.supported;
+    soundButton.setAttribute('aria-pressed', String(sound.supported && sound.enabled));
+    soundButton.textContent = !sound.supported ? t('효과음 지원 안 됨','Sound unavailable') : sound.enabled ? t('효과음 켜짐','Sound on') : t('효과음 꺼짐','Sound off');
   }
   function stopFrame() { if (frame !== null) cancelAnimationFrame(frame); frame = null; lastTime = null; accumulator = 0; }
   function reset() { stopFrame(); left = right = false; state = createState(); status.textContent = t('시작 버튼을 눌러 게임을 시작하세요.','Press start to play.'); render(); }
@@ -85,7 +93,7 @@ export function mount(root, ctx) {
       accumulator += Math.min((time - lastTime) / 1000, 0.05);
       while (accumulator >= 1 / 120 && state.status === 'running') {
         if (left !== right) movePaddle(state, state.paddle + PADDLE_WIDTH / 2 + (right ? 1 : -1) * 320 / 120);
-        const before = state.score; step(state, 1 / 120);
+        const before = state.score; step(state, 1 / 120, sound.play);
         if (state.score > before) ctx.setBest(ID, state.score, 'high');
         accumulator -= 1 / 120;
       }
@@ -96,6 +104,7 @@ export function mount(root, ctx) {
   function toggle() {
     if (state.status === 'running') { state.status = 'paused'; stopFrame(); left = right = false; status.textContent = t('일시정지 중','Paused'); render(); return; }
     if (state.status === 'won' || state.status === 'lost') reset();
+    sound.unlock();
     state.status = 'running'; status.textContent = t('공을 놓치지 마세요!','Keep the ball in play!'); render();
     frame = requestAnimationFrame(loop);
   }
@@ -110,6 +119,7 @@ export function mount(root, ctx) {
     const button = event.target.closest('button'); if (!button || !root.contains(button)) return;
     if (button.dataset.action === 'start') toggle();
     if (button.dataset.action === 'restart') reset();
+    if (button.dataset.action === 'sound') { sound.setEnabled(!sound.enabled); if (sound.enabled && state.status === 'running') sound.unlock(); render(); }
     if (button.dataset.move) { movePaddle(state, state.paddle + PADDLE_WIDTH / 2 + (button.dataset.move === 'left' ? -45 : 45)); render(); }
   }, {signal:events.signal});
   function pointer(event) {
@@ -121,5 +131,5 @@ export function mount(root, ctx) {
   canvas.addEventListener('pointerup', event => { if (pointerId === event.pointerId) pointerId = null; }, {signal:events.signal});
   canvas.addEventListener('pointercancel', () => { pointerId = null; }, {signal:events.signal});
   reset();
-  return () => { disposed = true; stopFrame(); events.abort(); pointerId = null; };
+  return () => { disposed = true; stopFrame(); events.abort(); sound.dispose(); pointerId = null; };
 }

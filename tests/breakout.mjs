@@ -10,12 +10,13 @@ class Target {
   }
   fire(type,event={}){for(const fn of this.handlers.get(type)||[])fn(event);}
   count(){return [...this.handlers.values()].reduce((n,a)=>n+a.length,0);}
+  setAttribute(key,value){this[key]=value;}
   closest(selector){return selector==='button'?this:null;}
 }
 const rects=[];
 const pen={clearRect(){},fillRect(...rect){rects.push(rect)},beginPath(){},arc(){},fill(){}};
 const canvas=new Target();canvas.getContext=()=>pen;canvas.getBoundingClientRect=()=>({left:0,width:480});canvas.setPointerCapture=()=>{};
-const nodes=new Map([['.breakout-board',canvas],['[data-score]',new Target()],['[data-best]',new Target()],['[data-left]',new Target()],['.breakout-status',new Target()],['[data-action="start"]',new Target()]]);
+const nodes=new Map([['.breakout-board',canvas],['[data-score]',new Target()],['[data-best]',new Target()],['[data-left]',new Target()],['.breakout-status',new Target()],['[data-action="start"]',new Target()],['[data-action="sound"]',new Target()]]);
 const root=new Target();root.querySelector=key=>nodes.get(key);root.contains=()=>true;
 const doc=new Target(), win=new Target();globalThis.document=doc;globalThis.window=win;
 let next=1;const frames=new Map();globalThis.requestAnimationFrame=fn=>{const id=next++;frames.set(id,fn);return id;};globalThis.cancelAnimationFrame=id=>frames.delete(id);
@@ -25,6 +26,7 @@ const paddle=()=>rects.filter(r=>r[2]===90&&r[3]===12).at(-1)[0];
 const button=(kind,value)=>Object.assign(new Target(),{dataset:{[kind]:value}});
 const click=(kind,value)=>root.fire('click',{target:button(kind,value)});
 assert.equal(nodes.get('[data-left]').textContent,'32');
+assert.equal(nodes.get('[data-action="sound"]').disabled,true,'unsupported audio leaves game playable and disables sound control');
 assert.equal(paddle(),195);
 canvas.fire('pointerdown',{pointerId:5,clientX:0});assert.equal(paddle(),0,'touch/pointer positions paddle');
 canvas.fire('pointermove',{pointerId:5,clientX:480});assert.equal(paddle(),390,'drag moves and clamps paddle');
@@ -40,3 +42,21 @@ click('action','restart');assert.equal(nodes.get('[data-score]').textContent,'0'
 click('action','start');assert.equal(frames.size,1);
 cleanup();assert.equal(frames.size,0,'cleanup cancels animation');assert.equal(root.count(),0);assert.equal(canvas.count(),0);assert.equal(doc.count(),0);assert.equal(win.count(),0);
 console.log('PASS: Breakout keyboard, pointer drag, pause, restart, blur and cleanup (mock DOM)');
+
+let opened=0,closed=0;
+class AudioMock {
+  constructor(){opened++;this.state='running';this.destination={};}
+  createGain(){return {gain:{value:0},connect(){},disconnect(){}};}
+  close(){closed++;this.state='closed';return Promise.resolve();}
+}
+const settings=new Map();
+win.AudioContext=AudioMock;
+win.localStorage={getItem:key=>settings.get(key)??null,setItem:(key,value)=>settings.set(key,value)};
+const disposeAudioGame=mount(root,ctx);
+const soundControl=nodes.get('[data-action="sound"]');
+assert.equal(soundControl.disabled,false);assert.equal(soundControl.textContent,'Sound on');assert.equal(opened,0);
+click('action','start');assert.equal(opened,1,'starting the game initializes audio on a user gesture');
+click('action','sound');assert.equal(soundControl.textContent,'Sound off');assert.equal(soundControl['aria-pressed'],'false');assert.equal(settings.get('multigame.breakout.sound'),'off');
+click('action','sound');assert.equal(soundControl.textContent,'Sound on');assert.equal(soundControl['aria-pressed'],'true');assert.equal(settings.get('multigame.breakout.sound'),'on');
+disposeAudioGame();assert.equal(closed,1,'game cleanup closes its audio context');assert.equal(frames.size,0);
+console.log('PASS: Breakout sound control, saved mute setting and audio cleanup (mock DOM)');
