@@ -6,3 +6,5 @@
 .back-link:focus-visible{outline:3px solid #c3ed80;outline-offset:3px}
 /* Four-digit 2048 labels need a smaller type size than the single-symbol icons. */
 .game-page-icon.amber{font-size:20px;letter-spacing:-.04em}
+
+.cyan{--tile-color:#8fe7ff;--tile-glow:#77d6ef25}
