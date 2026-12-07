@@ -17,5 +17,5 @@
 
 - 새 Vercel 주소 연결 및 공개 HTTPS 응답: PASS.
 - Breakout: /root/breakout 구현 및 /root/breakout_qa 검토.
-- 기존 주소에서 새 주소로 자동 이동: vercel.json 준비. 기존 기록 자동 이전은 사용자 요청으로 생략.
+- 기존 주소에서 새 주소로 자동 이동: Vercel 도메인 설정의 307 응답 확인. 기존 기록 자동 이전은 사용자 요청으로 생략.
 - 프리뷰 및 프로덕션 검증: 진행 중.
