@@ -4,3 +4,5 @@
 .game-root :is(.ng-top,.mole-heading,.mole-title-wrap,.mm-header,.ttt-top,.ttt-header,.p2048-header,.rt-top){display:none}
 .back-link{border:1px solid #46536a;border-radius:10px;padding:10px 15px;background:#1b273a;color:#e2eaf5;text-decoration:none}
 .back-link:focus-visible{outline:3px solid #c3ed80;outline-offset:3px}
+/* Four-digit 2048 labels need a smaller type size than the single-symbol icons. */
+.game-page-icon.amber{font-size:20px;letter-spacing:-.04em}
