@@ -1,3 +1,4 @@
+import { translateChinese } from './translations-zh.js';
 import { getBest, setBest, getRecent, setRecent, getLanguage, setLanguage } from './common.js';
 const games = [
   {id:'number-guess', number:'01', icon:'?', ko:'숫자 맞히기', en:'Number Guess', descKo:'힌트를 따라 숨겨진 숫자를 찾아보세요.', descEn:'Follow the clues to find the hidden number.', levelKo:'가볍게', levelEn:'EASY', color:'mint', unitKo:'회', unitEn:' tries'},
@@ -12,7 +13,7 @@ const games = [
 const app = document.querySelector('#app');
 const toggle = document.querySelector('#language-toggle');
 let lang = getLanguage(), cleanup = null, renderToken = 0;
-const t = (ko,en) => lang === 'ko' ? ko : en;
+const t = (ko,en) => lang === 'ko' ? ko : lang === 'zh' ? translateChinese(ko,en) : en;
 function escapeText(value) { return String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char])); }
 function showHome() {
   const recent = games.find(game => game.id === getRecent());
@@ -22,8 +23,9 @@ async function render() {
   const token = ++renderToken;
   if (typeof cleanup === 'function') { try { cleanup(); } catch (error) { console.error('Game cleanup failed', error); } }
   cleanup = null;
-  document.documentElement.lang = lang; toggle.textContent = lang === 'ko' ? 'EN' : '한';
-  toggle.setAttribute('aria-label', lang === 'ko' ? 'Switch to English' : '한국어로 변경');
+  document.documentElement.lang = lang === 'zh' ? 'zh-Hans' : lang;
+  toggle.value = lang;
+  toggle.setAttribute('aria-label', lang === 'ko' ? '언어 선택' : lang === 'zh' ? '选择语言' : 'Choose language');
   const match = location.hash.match(/^#\/games\/([a-z0-9-]+)\/?$/);
   const game = match && games.find(item => item.id === match[1]);
   if (!game) { showHome(); return; }
@@ -43,5 +45,5 @@ async function render() {
   }
 }
 window.addEventListener('hashchange', render);
-toggle.addEventListener('click', () => { lang = lang === 'ko' ? 'en' : 'ko'; setLanguage(lang); render(); });
+toggle.addEventListener('change', () => { lang = toggle.value; setLanguage(lang); render(); });
 render();

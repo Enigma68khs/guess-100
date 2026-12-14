@@ -19,5 +19,5 @@ export function setBest(id, value, mode = 'high') {
 }
 export const getRecent = () => safeGet('multigame.recent');
 export const setRecent = id => safeSet('multigame.recent', id);
-export const getLanguage = () => safeGet('multigame.language') === 'en' ? 'en' : 'ko';
+export const getLanguage = () => ['ko', 'en', 'zh'].includes(safeGet('multigame.language')) ? safeGet('multigame.language') : 'ko';
 export const setLanguage = lang => safeSet('multigame.language', lang);
